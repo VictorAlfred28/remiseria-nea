@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.api.v1.endpoints import admin, chofer, openai, webhooks, public, tariffs, reservations, payments, cliente, radar, socios, family, titular, vehicles, bolsa, mantenimientos, tramites, auth
+from app.api.v1.endpoints import admin, chofer, openai, webhooks, public, tariffs, reservations, payments, cliente, radar, socios, family, titular, vehicles, bolsa, mantenimientos, tramites, auth, turismo
 
 api_router = APIRouter()
 api_router.include_router(admin.router, prefix="/admin", tags=["Administración"])
@@ -20,3 +20,4 @@ api_router.include_router(reservations.router, prefix="/reservations", tags=["Re
 api_router.include_router(payments.router, prefix="/payments", tags=["Billetera y Pagos MP"])
 api_router.include_router(socios.router, prefix="/socios", tags=["Socios Carnet Digital"])
 api_router.include_router(family.router, prefix="/family", tags=["Control Parental"])
+api_router.include_router(turismo.router, prefix="/turismo", tags=["Turismo"])

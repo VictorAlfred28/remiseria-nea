@@ -2,7 +2,7 @@ import { API_BASE_URL } from '../config';
 import { useState, useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
-import { Users, Car, Map as MapIcon, Tag, Loader2, CheckCircle2, Gift, Wallet, AlertTriangle, PlusCircle, History, Lock, Edit3, Trash2, Search, Calendar, Zap, Building, CreditCard, Store, ChevronRight, Briefcase, Truck, ClipboardList, Star, Navigation } from "lucide-react";
+import { Users, Car, Map as MapIcon, Tag, Loader2, CheckCircle2, Gift, Wallet, AlertTriangle, PlusCircle, History, Lock, Edit3, Trash2, Search, Calendar, Zap, Building, CreditCard, Store, ChevronRight, Briefcase, Truck, ClipboardList, Star, Navigation, Compass } from "lucide-react";
 import TariffManager from "../components/TariffManager";
 import ReservationTable from "../components/ReservationTable";
 import CargaManualModal from "../components/CargaManualModal";
@@ -22,6 +22,7 @@ import ValidacionUsuariosAdmin from "../components/ValidacionUsuariosAdmin";
 import PadronGeneralAdmin from "../components/PadronGeneralAdmin";
 import CalificacionesAdmin from "../components/CalificacionesAdmin";
 import MiPerfilAdmin from "../components/admin/MiPerfilAdmin";
+import TurismoAdminTab from "../components/turismo/TurismoAdminTab";
 
 // Fijar el icono de Leaflet para Vite
 import L from "leaflet";
@@ -471,6 +472,7 @@ export default function AdminDashboard() {
           { id: 'calificaciones', icon: Star,          label: 'Calificaciones' },
           { id: 'empresas',     icon: Building,      label: 'Empresas' },
           { id: 'comercios',    icon: Store,         label: 'Comercios Adheridos' },
+          { id: 'turismo',      icon: Compass,       label: 'Turismo' },
           { id: 'bolsa',        icon: Briefcase,     label: 'Bolsa' },
           { id: 'padron',       icon: ClipboardList, label: 'Padrón General' },
           { id: 'perfil',       icon: Lock,          label: 'Mi Perfil' },
@@ -604,6 +606,7 @@ export default function AdminDashboard() {
         {activeTab === "reservas" && <ReservationTable />}
         {activeTab === "empresas" && <EmpresasAdmin />}
         {activeTab === "comercios" && <ComerciosAdmin />}
+        {activeTab === "turismo" && <TurismoAdminTab />}
         {activeTab === "bolsa" && <BolsaAdminTab />}
         {activeTab === "padron" && <PadronGeneralAdmin />}
         {activeTab === "calificaciones" && <CalificacionesAdmin />}

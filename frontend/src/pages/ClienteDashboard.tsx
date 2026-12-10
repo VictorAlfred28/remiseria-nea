@@ -1,6 +1,6 @@
 import { API_BASE_URL } from '../config';
 import { useState, useEffect } from "react";
-import { Car, MapPin, Calculator, Loader2, Navigation, History, CreditCard, Calendar, User, XCircle, ChevronRight, Lock, Building, CheckCircle2, Star, MessageSquare, ArrowLeft, Shield, Eye, EyeOff, Gift, Edit2, ThumbsUp, Clock, Route } from "lucide-react";
+import { Car, MapPin, Calculator, Loader2, Navigation, History, CreditCard, Calendar, User, XCircle, ChevronRight, Lock, Building, CheckCircle2, Star, MessageSquare, ArrowLeft, Shield, Eye, EyeOff, Gift, Edit2, ThumbsUp, Clock, Route, Compass } from "lucide-react";
 import { formatEstado, normalizeEstado } from "../utils/estadoUtils";
 import { supabase } from "../lib/supabase";
 import { useAuthStore } from "../store/useAuthStore";
@@ -8,6 +8,8 @@ import WeatherWidget from "../components/WeatherWidget";
 import ControlParental from "../components/cliente/ControlParental";
 import MiNegocioTab from "../components/cliente/MiNegocioTab";
 import MiFlotaTab from "../components/cliente/MiFlotaTab";
+import TurismoClienteTab from "../components/turismo/TurismoClienteTab";
+import { getTurismoConfig } from "../services/turismoApi";
 import { calculateDistance, isValidCoordinate, obtenerDistanciaVial } from "../utils/geo";
 import AddressSelector from "../components/cliente/AddressSelector";
 import TripMap from "../components/cliente/TripMap";
@@ -22,7 +24,8 @@ export default function ClienteDashboard() {
   const { user, role, roles } = useAuthStore();
   // Bug fix: chequear AMBOS — el rol primario (usuarios.rol) Y el array multi-rol (user_roles)
   const esTitular = role === 'titular' || roles.includes('titular');
-  const [activeTab, setActiveTab] = useState<'pedir' | 'mis_viajes' | 'perfil' | 'empresa' | 'carnet' | 'familia' | 'negocio' | 'flota'>('pedir');
+  const [activeTab, setActiveTab] = useState<'pedir' | 'mis_viajes' | 'perfil' | 'empresa' | 'carnet' | 'familia' | 'negocio' | 'flota' | 'turismo'>('pedir');
+  const [turismoVisibleCliente, setTurismoVisibleCliente] = useState(false);
   const [filtroViajes, setFiltroViajes] = useState<'todos' | 'pendientes' | 'activos' | 'finalizados'>('todos');
   const [showBeneficiosModal, setShowBeneficiosModal] = useState(false);
   
@@ -236,6 +239,11 @@ export default function ClienteDashboard() {
     cargarEmpresaStatus();
     
     cargarReservas();
+    getTurismoConfig()
+      .then((cfg) => {
+        setTurismoVisibleCliente(Boolean(cfg?.activo && cfg?.visible_pasajeros));
+      })
+      .catch(() => {});
   };
 
   const cargarEmpresaStatus = async () => {
@@ -810,6 +818,7 @@ export default function ClienteDashboard() {
              { id: 'pedir', label: 'Inicio', icon: Car },
              { id: 'mis_viajes', label: 'Mis Viajes', icon: History },
              { id: 'beneficios', label: 'Beneficios', icon: Gift },
+             ...(turismoVisibleCliente ? [{ id: 'turismo', label: 'Turismo', icon: Compass }] : []),
              { id: 'carnet', label: 'Carnet Socio', icon: Star },
              { id: 'negocio', label: 'Mi Negocio', icon: Building },
              { id: 'familia', label: 'Seguridad', icon: Shield },
@@ -1541,6 +1550,14 @@ export default function ClienteDashboard() {
            <div className="bg-zinc-900/50 backdrop-blur-xl border border-white/5 rounded-3xl p-6">
              <MiFlotaTab />
            </div>
+        )}
+
+        {/* TAB: TURISMO */}
+        {activeTab === 'turismo' && turismoVisibleCliente && (
+           <TurismoClienteTab
+             esSocioVip={socioActivo && cumpleMinimoViajes}
+             whatsappFallback={orgSoporteMoto?.whatsapp_numero || null}
+           />
         )}
 
         {/* TAB: CARNET DIGITAL SOCIO */}

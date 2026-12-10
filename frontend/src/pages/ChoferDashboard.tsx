@@ -1,7 +1,7 @@
 import { API_BASE_URL } from '../config';
 import React, { useState, useEffect, useRef } from "react";
 import { Link, Routes, Route, useNavigate, useLocation } from "react-router-dom";
-import { Users, Gift, MapPin, Navigation, Power, CheckCircle2, Navigation2, Settings, Lock, Loader2, Eye, EyeOff, Wallet, BellRing, XCircle, AlertTriangle, Zap, Calendar, Store, ExternalLink, Briefcase, Truck, ArrowLeft, TrendingUp } from "lucide-react";
+import { Users, Gift, MapPin, Navigation, Power, CheckCircle2, Navigation2, Settings, Lock, Loader2, Eye, EyeOff, Wallet, BellRing, XCircle, AlertTriangle, Zap, Calendar, Store, ExternalLink, Briefcase, Truck, ArrowLeft, TrendingUp, Compass } from "lucide-react";
 import { useAuthStore } from "../store/useAuthStore";
 import MiFlotaTab from "../components/cliente/MiFlotaTab";
 import SolicitudesPage from "./chofer/SolicitudesPage";
@@ -14,6 +14,8 @@ import BolsaPage from "./chofer/BolsaPage";
 import PremiosPage from "./chofer/PremiosPage";
 import AjustesChoferPage from "./chofer/AjustesChoferPage";
 import FlotaPage from "./chofer/FlotaPage";
+import TurismoPage from "./chofer/TurismoPage";
+import { getChoferTurismoEstado } from "../services/turismoApi";
 import { Geolocation } from '@capacitor/geolocation';
 import { registerPlugin, Capacitor } from '@capacitor/core';
 const BackgroundGeolocation = registerPlugin<any>('BackgroundGeolocation');
@@ -60,6 +62,8 @@ export default function ChoferDashboard() {
   const [promocionesComercio, setPromocionesComercio] = useState<any[]>([]);
   const [loadingComercios, setLoadingComercios] = useState(false);
   const [showBeneficiosModal, setShowBeneficiosModal] = useState(false);
+  const [turismoVisibleChofer, setTurismoVisibleChofer] = useState(false);
+  const [turismoBadge, setTurismoBadge] = useState(0);
   
   // Estados para Ajustes
   const [newPassword, setNewPassword] = useState("");
@@ -96,6 +100,12 @@ export default function ChoferDashboard() {
             }
         };
         loadChoferProfile();
+        getChoferTurismoEstado()
+          .then((st) => {
+            setTurismoVisibleChofer(Boolean(st?.config?.activo && st?.config?.visible_choferes));
+            setTurismoBadge((st?.oportunidades_count || 0) + (st?.asignados_count || 0));
+          })
+          .catch(() => {});
     }
   }, [user]);
 
@@ -663,6 +673,7 @@ export default function ChoferDashboard() {
                 { id: 'ganancias', icon: TrendingUp, label: 'Ganancias', color: 'text-cyan-400' },
                 { id: 'tarifas', icon: Zap, label: 'Tarifario', color: 'text-yellow-400' },
                 { id: 'comercios', icon: Store, label: 'Beneficios', color: 'text-orange-400' },
+                ...(turismoVisibleChofer ? [{ id: 'turismo', icon: Compass, label: 'Turismo', badge: turismoBadge, color: 'text-teal-400' }] : []),
                 { id: 'bolsa', icon: Briefcase, label: 'Bolsa', color: 'text-blue-500' },
                 { id: 'premios', icon: Gift, label: 'Premios', color: 'text-purple-400' },
                 ...(esTitular ? [{ id: 'flota', icon: Truck, label: 'Mi Flota', color: 'text-orange-400' }] : []),
@@ -763,6 +774,7 @@ export default function ChoferDashboard() {
           } />
           
           <Route path="flota" element={<FlotaPage />} />
+          <Route path="turismo" element={<TurismoPage />} />
         </Routes>
       </div>
 

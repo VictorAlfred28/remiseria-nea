@@ -523,58 +523,63 @@ export default function TurismoAdminTab() {
 
       {/* ── SUBTAB 1: CONFIGURACIÓN ── */}
       {subTab === 'config' && (
-        <form onSubmit={handleSaveConfig} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form onSubmit={handleSaveConfig} className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           <div className="bg-zinc-900/60 border border-white/10 rounded-2xl p-5 space-y-4">
             <h3 className="text-sm font-black uppercase tracking-wider text-teal-400">
               Activación y Visibilidad por Panel
             </h3>
 
-            <label className="flex items-center justify-between gap-4 p-4 rounded-xl bg-black/30 border border-white/5 cursor-pointer">
-              <div>
-                <span className="text-sm font-bold text-white block">Activar Módulo Turismo</span>
-                <span className="text-xs text-zinc-400">
-                  Switch maestro. Si está apagado, la pestaña se oculta en Pasajeros y Choferes.
+            {[
+              {
+                key: 'activo' as const,
+                title: 'Activar Módulo Turismo',
+                desc: 'Switch maestro. Si está apagado, la pestaña se oculta en Pasajeros y Choferes.',
+                checked: config.activo,
+              },
+              {
+                key: 'visible_pasajeros' as const,
+                title: 'Visible en Panel Socios / Pasajeros',
+                desc: 'Habilita catálogo, reservas y viajes turísticos a medida.',
+                checked: config.visible_pasajeros,
+              },
+              {
+                key: 'visible_choferes' as const,
+                title: 'Visible en Panel Choferes',
+                desc: 'Muestra la tarjeta Turismo en /chofer para oportunidades y agenda turística.',
+                checked: config.visible_choferes,
+              },
+            ].map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                role="switch"
+                aria-checked={item.checked}
+                onClick={() => setConfig({ ...config, [item.key]: !item.checked })}
+                className={`w-full text-left flex items-center justify-between gap-4 p-4 rounded-xl border transition-all ${
+                  item.checked
+                    ? 'bg-blue-500/10 border-blue-500/30'
+                    : 'bg-black/30 border-white/5 hover:border-white/15'
+                }`}
+              >
+                <div className="flex-1 min-w-0">
+                  <span className="text-sm font-bold text-white block">{item.title}</span>
+                  <span className="text-xs text-zinc-400 block mt-0.5 leading-relaxed">
+                    {item.desc}
+                  </span>
+                </div>
+                <span
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                    item.checked ? 'bg-[#0D6EFD]' : 'bg-zinc-700'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-5 w-5 rounded-full bg-white shadow-md transform transition-transform ${
+                      item.checked ? 'translate-x-5' : 'translate-x-0.5'
+                    }`}
+                  />
                 </span>
-              </div>
-              <input
-                type="checkbox"
-                checked={config.activo}
-                onChange={(e) => setConfig({ ...config, activo: e.target.checked })}
-                className="w-5 h-5 accent-[#0D6EFD] shrink-0"
-              />
-            </label>
-
-            <label className="flex items-center justify-between gap-4 p-4 rounded-xl bg-black/30 border border-white/5 cursor-pointer">
-              <div>
-                <span className="text-sm font-bold text-white block">
-                  Visible en Panel Socios / Pasajeros
-                </span>
-                <span className="text-xs text-zinc-400">
-                  Habilita catálogo, reservas y viajes turísticos a medida.
-                </span>
-              </div>
-              <input
-                type="checkbox"
-                checked={config.visible_pasajeros}
-                onChange={(e) => setConfig({ ...config, visible_pasajeros: e.target.checked })}
-                className="w-5 h-5 accent-[#0D6EFD] shrink-0"
-              />
-            </label>
-
-            <label className="flex items-center justify-between gap-4 p-4 rounded-xl bg-black/30 border border-white/5 cursor-pointer">
-              <div>
-                <span className="text-sm font-bold text-white block">Visible en Panel Choferes</span>
-                <span className="text-xs text-zinc-400">
-                  Muestra la tarjeta Turismo en /chofer para oportunidades y agenda turística.
-                </span>
-              </div>
-              <input
-                type="checkbox"
-                checked={config.visible_choferes}
-                onChange={(e) => setConfig({ ...config, visible_choferes: e.target.checked })}
-                className="w-5 h-5 accent-[#0D6EFD] shrink-0"
-              />
-            </label>
+              </button>
+            ))}
 
             {/* Categorías activas */}
             <div className="pt-2 space-y-2">
@@ -813,17 +818,28 @@ export default function TurismoAdminTab() {
                   </div>
 
                   <div className="flex items-center justify-between pt-3 border-t border-white/10 gap-2">
-                    <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={p.activo}
-                        onChange={() => handleTogglePaqueteActivo(p)}
-                        className="w-4 h-4 accent-emerald-500"
-                      />
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={p.activo}
+                      onClick={() => handleTogglePaqueteActivo(p)}
+                      className="inline-flex items-center gap-2.5 text-xs font-bold"
+                    >
+                      <span
+                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                          p.activo ? 'bg-emerald-500' : 'bg-zinc-700'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 rounded-full bg-white shadow transform transition-transform ${
+                            p.activo ? 'translate-x-4' : 'translate-x-0.5'
+                          }`}
+                        />
+                      </span>
                       <span className={p.activo ? 'text-emerald-400' : 'text-zinc-500'}>
                         {p.activo ? 'Publicado' : 'Pausado'}
                       </span>
-                    </label>
+                    </button>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => openEditPaquete(p)}
@@ -1122,17 +1138,28 @@ export default function TurismoAdminTab() {
                       </div>
                     </div>
 
-                    <label className="flex items-center gap-2 text-xs font-bold cursor-pointer shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={ch.habilitado}
-                        onChange={() => handleQuickToggleChofer(ch)}
-                        className="w-4 h-4 accent-emerald-500"
-                      />
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={ch.habilitado}
+                      onClick={() => handleQuickToggleChofer(ch)}
+                      className="inline-flex items-center gap-2 text-xs font-bold shrink-0"
+                    >
+                      <span
+                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                          ch.habilitado ? 'bg-emerald-500' : 'bg-zinc-700'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 rounded-full bg-white shadow transform transition-transform ${
+                            ch.habilitado ? 'translate-x-4' : 'translate-x-0.5'
+                          }`}
+                        />
+                      </span>
                       <span className={ch.habilitado ? 'text-emerald-400' : 'text-zinc-500'}>
                         {ch.habilitado ? 'Habilitado' : 'Inactivo'}
                       </span>
-                    </label>
+                    </button>
                   </div>
 
                   <div className="flex justify-end pt-2 border-t border-white/5">
@@ -1321,52 +1348,31 @@ export default function TurismoAdminTab() {
                 </div>
               </div>
 
-              {/* Checkboxes */}
+              {/* Toggles de inclusión */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                <label className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={paqueteForm.incluye_ida_vuelta}
-                    onChange={(e) =>
-                      setPaqueteForm({ ...paqueteForm, incluye_ida_vuelta: e.target.checked })
-                    }
-                    className="w-4 h-4 accent-[#0D6EFD]"
-                  />
-                  Ida y vuelta
-                </label>
-                <label className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={paqueteForm.incluye_espera}
-                    onChange={(e) =>
-                      setPaqueteForm({ ...paqueteForm, incluye_espera: e.target.checked })
-                    }
-                    className="w-4 h-4 accent-[#0D6EFD]"
-                  />
-                  Incluye espera
-                </label>
-                <label className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={paqueteForm.incluye_peajes}
-                    onChange={(e) =>
-                      setPaqueteForm({ ...paqueteForm, incluye_peajes: e.target.checked })
-                    }
-                    className="w-4 h-4 accent-[#0D6EFD]"
-                  />
-                  Peajes
-                </label>
-                <label className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={paqueteForm.destacado}
-                    onChange={(e) =>
-                      setPaqueteForm({ ...paqueteForm, destacado: e.target.checked })
-                    }
-                    className="w-4 h-4 accent-amber-400"
-                  />
-                  Destacado
-                </label>
+                {[
+                  { key: 'incluye_ida_vuelta' as const, label: 'Ida y vuelta' },
+                  { key: 'incluye_espera' as const, label: 'Incluye espera' },
+                  { key: 'incluye_peajes' as const, label: 'Peajes' },
+                  { key: 'destacado' as const, label: 'Destacado' },
+                ].map((opt) => {
+                  const active = Boolean(paqueteForm[opt.key]);
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => setPaqueteForm({ ...paqueteForm, [opt.key]: !active })}
+                      className={`flex items-center justify-center gap-1.5 p-2.5 rounded-xl border font-bold transition ${
+                        active
+                          ? 'bg-teal-500/20 border-teal-400/50 text-teal-200'
+                          : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      <span>{active ? '✓' : '+'}</span>
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="flex gap-3 pt-2">
@@ -1410,17 +1416,28 @@ export default function TurismoAdminTab() {
               </button>
             </div>
 
-            <label className="flex items-center justify-between p-3 rounded-xl bg-zinc-900 border border-zinc-800 cursor-pointer">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={editingChofer.habilitado}
+              onClick={() =>
+                setEditingChofer({ ...editingChofer, habilitado: !editingChofer.habilitado })
+              }
+              className="w-full flex items-center justify-between p-3.5 rounded-xl bg-zinc-900 border border-zinc-800"
+            >
               <span className="text-sm font-bold text-white">Habilitado para Turismo</span>
-              <input
-                type="checkbox"
-                checked={editingChofer.habilitado}
-                onChange={(e) =>
-                  setEditingChofer({ ...editingChofer, habilitado: e.target.checked })
-                }
-                className="w-5 h-5 accent-emerald-500"
-              />
-            </label>
+              <span
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                  editingChofer.habilitado ? 'bg-emerald-500' : 'bg-zinc-700'
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 rounded-full bg-white shadow transform transition-transform ${
+                    editingChofer.habilitado ? 'translate-x-5' : 'translate-x-0.5'
+                  }`}
+                />
+              </span>
+            </button>
 
             <div>
               <label className="text-xs text-zinc-400 block mb-1">Tipo de Vehículo</label>
@@ -1466,17 +1483,37 @@ export default function TurismoAdminTab() {
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={editingChofer.acepta_equipo_pesca}
-                onChange={(e) =>
-                  setEditingChofer({ ...editingChofer, acepta_equipo_pesca: e.target.checked })
-                }
-                className="w-4 h-4 accent-teal-400"
-              />
-              Acepta equipo de pesca / porta-cañas / conservadoras
-            </label>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={editingChofer.acepta_equipo_pesca}
+              onClick={() =>
+                setEditingChofer({
+                  ...editingChofer,
+                  acepta_equipo_pesca: !editingChofer.acepta_equipo_pesca,
+                })
+              }
+              className={`w-full flex items-center justify-between gap-3 p-3 rounded-xl border text-xs font-bold transition ${
+                editingChofer.acepta_equipo_pesca
+                  ? 'bg-teal-500/15 border-teal-400/40 text-teal-200'
+                  : 'bg-zinc-900 border-zinc-800 text-zinc-400'
+              }`}
+            >
+              <span className="text-left flex-1 min-w-0">
+                Acepta equipo de pesca / porta-cañas / conservadoras
+              </span>
+              <span
+                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                  editingChofer.acepta_equipo_pesca ? 'bg-teal-500' : 'bg-zinc-700'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 rounded-full bg-white shadow transform transition-transform ${
+                    editingChofer.acepta_equipo_pesca ? 'translate-x-4' : 'translate-x-0.5'
+                  }`}
+                />
+              </span>
+            </button>
 
             <div>
               <label className="text-xs text-zinc-400 block mb-1">Notas internas</label>

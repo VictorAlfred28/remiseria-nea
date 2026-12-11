@@ -112,6 +112,10 @@ Definido en `frontend/src/index.css` y aplicado consistentemente en los dashboar
    - **Regla obligatoria para Turismo**: Mostrar fotografías de destinos/paquetes SIEMPRE con elementos `<img>` reales (nunca con CSS `background-image`), para que las fotos no se vean con colores invertidos en modo claro.
 3. **Optimización de Imágenes**:
    - Toda subida de fotos desde Admin debe pasar por `optimizeUpload(file, 'banner' | 'product')` (`frontend/src/utils/uploadOptimizer.ts`) antes de subir a Supabase Storage.
+4. **Regla CSS global de inputs (`index.css`) y Switches (Tailwind v4)**:
+   - En Tailwind CSS v4, las reglas CSS no envueltas en `@layer` en `frontend/src/index.css` tienen mayor prioridad que las utilidades (`w-4`, `w-5`).
+   - `index.css` aplica `width: 100%` solo a `input:not([type="checkbox"]):not([type="radio"]), select`, y `width: auto` a checkboxes/radios.
+   - Para opciones booleanas en cards/formularios, preferir siempre **Toggle Switches con `<button type="button" role="switch">`** y `flex-1 min-w-0` en el bloque de texto (evita aplastamiento vertical en Web y Android).
 
 ---
 

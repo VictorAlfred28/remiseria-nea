@@ -526,7 +526,7 @@ export default function TurismoClienteTab({
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3 items-center">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                 <div>
                   <label className="text-xs text-zinc-400 block mb-1">
                     Pasajeros (máx. {selectedPaquete?.capacidad_max || 12})
@@ -540,15 +540,30 @@ export default function TurismoClienteTab({
                     className="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white"
                   />
                 </div>
-                <label className="flex items-center gap-2 text-xs text-zinc-300 pt-5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={requiereEquipaje}
-                    onChange={(e) => setRequiereEquipaje(e.target.checked)}
-                    className="w-4 h-4 accent-teal-400"
-                  />
-                  Equipaje grande / Pesca
-                </label>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={requiereEquipaje}
+                  onClick={() => setRequiereEquipaje(!requiereEquipaje)}
+                  className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-bold transition ${
+                    requiereEquipaje
+                      ? 'bg-teal-500/20 border-teal-400/50 text-teal-200'
+                      : 'bg-zinc-900 border-zinc-800 text-zinc-400'
+                  }`}
+                >
+                  <span className="truncate">Equipaje grande / Pesca</span>
+                  <span
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                      requiereEquipaje ? 'bg-teal-500' : 'bg-zinc-700'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 rounded-full bg-white shadow transform transition-transform ${
+                        requiereEquipaje ? 'translate-x-4' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </span>
+                </button>
               </div>
 
               <div>

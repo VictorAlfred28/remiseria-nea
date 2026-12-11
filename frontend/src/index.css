@@ -151,9 +151,14 @@ button {
   gap: 12px;
 }
 
-input, select {
+input:not([type="checkbox"]):not([type="radio"]), select {
   width: 100%;
   min-width: 0;
+}
+
+input[type="checkbox"], input[type="radio"] {
+  width: auto;
+  flex-shrink: 0;
 }
 
 .scroll-x {

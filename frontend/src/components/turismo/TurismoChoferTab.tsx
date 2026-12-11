@@ -239,15 +239,32 @@ export default function TurismoChoferTab() {
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={aceptaPesca}
-                  onChange={(e) => setAceptaPesca(e.target.checked)}
-                  className="w-4 h-4 accent-teal-400"
-                />
-                Mi vehículo acepta equipo de pesca / baúl amplio
-              </label>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={aceptaPesca}
+                onClick={() => setAceptaPesca(!aceptaPesca)}
+                className={`w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border text-xs font-bold transition ${
+                  aceptaPesca
+                    ? 'bg-teal-500/20 border-teal-400/50 text-teal-200'
+                    : 'bg-zinc-950 border-zinc-800 text-zinc-400'
+                }`}
+              >
+                <span className="text-left flex-1 min-w-0">
+                  Mi vehículo acepta equipo de pesca / baúl amplio
+                </span>
+                <span
+                  className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                    aceptaPesca ? 'bg-teal-500' : 'bg-zinc-700'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 rounded-full bg-white shadow transform transition-transform ${
+                      aceptaPesca ? 'translate-x-4' : 'translate-x-0.5'
+                    }`}
+                  />
+                </span>
+              </button>
 
               <button
                 type="submit"

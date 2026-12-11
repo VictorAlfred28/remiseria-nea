@@ -1,10 +1,13 @@
+import io
 import logging
 import os
+import uuid
 from datetime import date, datetime, time, timezone
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Query, UploadFile
+from PIL import Image
 from pydantic import BaseModel, Field
 
 from app.core.config import settings
@@ -343,6 +346,61 @@ def delete_paquete(
     if not res.data:
         raise HTTPException(status_code=404, detail="Paquete turístico no encontrado.")
     return {"status": "deleted", "id": str(paquete_id)}
+
+
+@router.post("/upload-imagen")
+async def upload_imagen_turismo(
+    imagen: UploadFile = File(...),
+    claims: Dict[str, Any] = Depends(get_current_admin),
+):
+    """
+    Sube y optimiza una imagen de portada para paquetes turísticos al bucket 'turismo_media'
+    usando las credenciales de servicio del backend (evita bloqueos RLS del navegador).
+    """
+    org_id = claims.get("organizacion_id") or "general"
+
+    file_bytes = await imagen.read()
+    file_size_mb = len(file_bytes) / (1024 * 1024)
+    if file_size_mb > 8:
+        raise HTTPException(status_code=400, detail="La imagen excede el límite máximo de 8 MB.")
+
+    try:
+        img = Image.open(io.BytesIO(file_bytes))
+        if img.mode not in ("RGB", "RGBA"):
+            img = img.convert("RGB")
+
+        max_width = 1400
+        if img.width > max_width:
+            ratio = max_width / img.width
+            new_height = int(img.height * ratio)
+            img = img.resize((max_width, new_height), Image.Resampling.LANCZOS)
+
+        out_io = io.BytesIO()
+        img.save(out_io, format="WEBP", quality=82)
+        out_bytes = out_io.getvalue()
+    except Exception as e:
+        logger.error(f"[TURISMO] Error procesando imagen: {e}")
+        raise HTTPException(
+            status_code=400,
+            detail="No se pudo procesar la imagen. Verificá que sea JPG, PNG o WEBP válido.",
+        )
+
+    file_name = f"{org_id}/{uuid.uuid4()}.webp"
+    try:
+        supabase.storage.from_("turismo_media").upload(
+            file_name,
+            out_bytes,
+            {"cache-control": "public, max-age=31536000", "content-type": "image/webp"},
+        )
+    except Exception as e:
+        logger.error(f"[TURISMO] Error subiendo a Storage 'turismo_media': {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error al guardar la imagen en Storage ('turismo_media'): {str(e)}",
+        )
+
+    file_url = f"{settings.SUPABASE_URL.rstrip('/')}/storage/v1/object/public/turismo_media/{file_name}"
+    return {"imagen_url": file_url}
 
 
 # ============================================================================

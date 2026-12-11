@@ -110,8 +110,9 @@ Definido en `frontend/src/index.css` y aplicado consistentemente en los dashboar
    - UBI implementa el modo claro mediante `filter: invert(1) hue-rotate(180deg)` sobre `<html>`.
    - Las etiquetas `<img>`, `<video>`, `<iframe>`, `.leaflet-container` y cualquier elemento con clase `.no-invert` se reinvierten automáticamente para conservar colores reales.
    - **Regla obligatoria para Turismo**: Mostrar fotografías de destinos/paquetes SIEMPRE con elementos `<img>` reales (nunca con CSS `background-image`), para que las fotos no se vean con colores invertidos en modo claro.
-3. **Optimización de Imágenes**:
-   - Toda subida de fotos desde Admin debe pasar por `optimizeUpload(file, 'banner' | 'product')` (`frontend/src/utils/uploadOptimizer.ts`) antes de subir a Supabase Storage.
+3. **Optimización y Subida de Imágenes (Storage)**:
+   - Toda subida de fotos desde el frontend debe pasar por `optimizeUpload(file, 'banner' | 'product')` (`frontend/src/utils/uploadOptimizer.ts`) y enviarse a un **endpoint FastAPI (`UploadFile`)** (ej. `POST /api/v1/turismo/upload-imagen`, como hacen `chofer.py` y `cliente.py`).
+   - **No** subir directo desde el navegador a buckets con políticas RLS que dependan de `public.get_auth_rol()` (porque el JWT estándar de Supabase no incluye el claim `rol` en el nivel raíz).
 4. **Regla CSS global de inputs (`index.css`) y Switches (Tailwind v4)**:
    - En Tailwind CSS v4, las reglas CSS no envueltas en `@layer` en `frontend/src/index.css` tienen mayor prioridad que las utilidades (`w-4`, `w-5`).
    - `index.css` aplica `width: 100%` solo a `input:not([type="checkbox"]):not([type="radio"]), select`, y `width: auto` a checkboxes/radios.

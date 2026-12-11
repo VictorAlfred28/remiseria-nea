@@ -1,5 +1,4 @@
 import { api } from './api';
-import { supabase } from '../lib/supabase';
 import { optimizeUpload } from '../utils/uploadOptimizer';
 import type {
   TurismoConfig,
@@ -52,21 +51,27 @@ export const deleteTurismoPaquete = async (paqueteId: string): Promise<void> => 
   await api.delete(`/turismo/paquetes/${paqueteId}`);
 };
 
-export const uploadTurismoImage = async (file: File, orgId: string): Promise<string> => {
-  const { file: optimized } = await optimizeUpload(file, 'banner');
-  const ext = optimized.name.split('.').pop() || 'webp';
-  const filePath = `${orgId}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-
-  const { error } = await supabase.storage
-    .from('turismo_media')
-    .upload(filePath, optimized, { upsert: true });
-
-  if (error) {
-    throw new Error(`Error subiendo imagen: ${error.message}`);
+export const uploadTurismoImage = async (file: File): Promise<string> => {
+  let fileToUpload: File = file;
+  try {
+    const { file: optimized } = await optimizeUpload(file, 'banner');
+    fileToUpload = optimized;
+  } catch {
+    // Si el navegador no soporta compresión cliente (ej. formato especial), el backend optimiza con Pillow
+    fileToUpload = file;
   }
 
-  const { data } = supabase.storage.from('turismo_media').getPublicUrl(filePath);
-  return data.publicUrl;
+  const formData = new FormData();
+  formData.append('imagen', fileToUpload);
+
+  const res = await api.post('/turismo/upload-imagen', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+
+  if (!res.data?.imagen_url) {
+    throw new Error('El servidor no devolvió la URL de la imagen.');
+  }
+  return res.data.imagen_url;
 };
 
 // ── Pasajeros / Socios ────────────────────────────────────────────────────────

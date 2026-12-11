@@ -21,7 +21,6 @@ import {
   AlertTriangle,
   RefreshCw,
 } from 'lucide-react';
-import { useAuthStore } from '../../store/useAuthStore';
 import {
   getTurismoConfig,
   saveTurismoConfig,
@@ -88,7 +87,6 @@ const ESTADO_BADGE: Record<string, string> = {
 };
 
 export default function TurismoAdminTab() {
-  const { orgId } = useAuthStore();
   const [subTab, setSubTab] = useState<AdminTurismoSubTab>('config');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -117,6 +115,7 @@ export default function TurismoAdminTab() {
   const [editingPaqueteId, setEditingPaqueteId] = useState<string | null>(null);
   const [paqueteForm, setPaqueteForm] = useState<TurismoPaqueteInput>(EMPTY_PAQUETE);
   const [uploadingImg, setUploadingImg] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   // Solicitudes
   const [solicitudes, setSolicitudes] = useState<TurismoSolicitud[]>([]);
@@ -201,6 +200,7 @@ export default function TurismoAdminTab() {
   // ── CRUD Paquetes ───────────────────────────────────────────────────────────
   const openNewPaquete = () => {
     setEditingPaqueteId(null);
+    setUploadStatus(null);
     setPaqueteForm({
       ...EMPTY_PAQUETE,
       categoria: config.categorias_activas[0] || 'Pesca Deportiva',
@@ -211,6 +211,7 @@ export default function TurismoAdminTab() {
 
   const openEditPaquete = (p: TurismoPaquete) => {
     setEditingPaqueteId(p.id);
+    setUploadStatus(null);
     setPaqueteForm({
       titulo: p.titulo,
       categoria: p.categoria,
@@ -239,14 +240,17 @@ export default function TurismoAdminTab() {
 
   const handleImageFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !orgId) return;
+    e.target.value = '';
+    if (!file) return;
     setUploadingImg(true);
+    setUploadStatus(null);
     try {
-      const publicUrl = await uploadTurismoImage(file, orgId);
+      const publicUrl = await uploadTurismoImage(file);
       setPaqueteForm((prev) => ({ ...prev, imagen_url: publicUrl }));
-      notify('ok', 'Imagen optimizada y subida correctamente.');
+      setUploadStatus({ type: 'ok', text: 'Imagen subida correctamente. Tocá Guardar Cambios.' });
     } catch (err: any) {
-      notify('err', err?.message || 'Error al subir la imagen.');
+      const detail = err?.response?.data?.detail || err?.message || 'Error al subir la imagen.';
+      setUploadStatus({ type: 'err', text: detail });
     } finally {
       setUploadingImg(false);
     }
@@ -1346,6 +1350,36 @@ export default function TurismoAdminTab() {
                     />
                   </label>
                 </div>
+
+                {uploadStatus && (
+                  <p
+                    className={`text-xs font-bold ${
+                      uploadStatus.type === 'ok' ? 'text-emerald-400' : 'text-red-400'
+                    }`}
+                  >
+                    {uploadStatus.text}
+                  </p>
+                )}
+
+                {paqueteForm.imagen_url && (
+                  <div className="relative h-36 w-full rounded-2xl overflow-hidden border border-white/10 bg-zinc-900">
+                    <img
+                      src={paqueteForm.imagen_url}
+                      alt="Vista previa portada"
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPaqueteForm({ ...paqueteForm, imagen_url: '' });
+                        setUploadStatus(null);
+                      }}
+                      className="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-black/70 hover:bg-red-600 text-white text-[11px] font-bold"
+                    >
+                      Quitar foto
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Toggles de inclusión */}
